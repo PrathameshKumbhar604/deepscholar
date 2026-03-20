@@ -13,21 +13,28 @@ def validate_query(query: str) -> bool:
         response = client.chat.completions.create(
             model="qwen-3-235b-a22b-instruct-2507",
             messages=[
-                {"role": "system", "content": SCIENTIFIC_QUERY_VALIDATOR_SYSTEM},
+                {
+                    "role": "system",
+                    "content":  SCIENTIFIC_QUERY_VALIDATOR_SYSTEM
+                },
                 {"role": "user", "content": query}
             ],
-            temperature=0.2,
-            max_tokens=100
+            temperature=0,
+            max_tokens=50
         )
 
-        if not (response and response.choices and response.choices[0].message.content):
+        content = response.choices[0].message.content.strip().lower()
+        print(content)
+        if content.startswith("valid"):
+            return True
+        elif content.startswith("invalid"):
             return False
-
-        content = response.choices[0].message.content.lower()
-
-        return "valid" in content
+        else:
+            print("Unexpected response format during query validation.")
+            return False  # fallback for unexpected output
 
     except Exception:
+        print("Error occurred while validating query.")
         return False
 
 

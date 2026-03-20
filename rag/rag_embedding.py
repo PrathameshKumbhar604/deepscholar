@@ -23,5 +23,5 @@ def embed_query(query: str) -> np.ndarray:
 
     return vector.astype(np.float32)
 
-print(embed_query("do cows have friends?"))
+
 

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clerk Test Login</title>
+</head>
+<body style="font-family: sans-serif; padding: 2rem;">
+  <h2>Sign in to get your test token</h2>
+  <div id="sign-in"></div>
+  
+  <!-- ADDED: Button to force a new token -->
+  <button id="refresh-btn" style="margin-top: 1rem; padding: 0.5rem; display: none; cursor: pointer;">
+    Force New Token
+  </button>
+  
+  <div id="token-display" style="margin-top: 2rem; word-break: break-all; background: #eee; padding: 1rem; display: none;"></div>
+
+  <!-- Load Clerk directly from YOUR specific accounts domain to get UI components -->
+  <script 
+    async 
+    crossorigin="anonymous" 
+    data-clerk-publishable-key="pk_test_YWxlcnQtY2l2ZXQtNzkuY2xlcmsuYWNjb3VudHMuZGV2JA" 
+    src="https://alert-civet-79.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+  </script>
+
+  <script>
+    window.addEventListener("load", async function () {
+      if (!window.Clerk) {
+        console.error("Clerk failed to load.");
+        return;
+      }
+
+      await window.Clerk.load();
+
+      if (window.Clerk.user) {
+        // If the user is already logged in, show their email and fetch the JWT token
+        document.getElementById('sign-in').innerHTML = `Logged in as: ${window.Clerk.user.primaryEmailAddress.emailAddress}`;
+        
+        const display = document.getElementById('token-display');
+        const refreshBtn = document.getElementById('refresh-btn');
+        
+        // Show the initial token
+        const token = await window.Clerk.session.getToken();
+        display.style.display = 'block';
+        display.innerHTML = `<strong>Your Token:</strong><br><br>${token}`;
+        
+        // ADDED: Show refresh button and add click listener
+        refreshBtn.style.display = 'block';
+        refreshBtn.addEventListener('click', async () => {
+          refreshBtn.innerText = "Fetching...";
+          
+          // skipCache: true forces a brand new token instead of relying on the cached one
+          const newToken = await window.Clerk.session.getToken({ skipCache: true });
+          
+          display.innerHTML = `<strong>Your Token:</strong><br><br>${newToken}`;
+          refreshBtn.innerText = "Force New Token";
+        });
+        
+      } else {
+        // If not logged in, mount the sign-in widget
+        const signInDiv = document.getElementById("sign-in");
+        window.Clerk.mountSignIn(signInDiv);
+      }
+    });
+  </script>
+</body>
+</html>
